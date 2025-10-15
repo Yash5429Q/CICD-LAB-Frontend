@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: hospital-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: hospitaldb
+      MYSQL_USER: hospitaluser
+      MYSQL_PASSWORD: hospitalpass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+  backend:
+    build:
+      context: ./hospital-backend
+      dockerfile: Dockerfile
+    container_name: hospital-deployment
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/hospitaldb
+      SPRING_DATASOURCE_USERNAME: hospitaluser
+      SPRING_DATASOURCE_PASSWORD: hospitalpass
+    ports:
+      - "8081:8081"
+    depends_on:
+      - mysql
+
+  frontend:
+    build:
+      context: ./hospital-frontend
+      dockerfile: Dockerfile
+    container_name: hospital-deployment
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  mysql-data:
